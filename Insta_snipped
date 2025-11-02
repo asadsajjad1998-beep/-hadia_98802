@@ -1,0 +1,27 @@
+# Example: query Instagram Business Discovery (Python, requests)
+# NOTE: you must register a Meta app, obtain a user access token with required scopes,
+# and the calling Instagram account must be a Business/Creator linked to a Facebook Page.
+
+import requests
+import os
+
+ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN")   # set in environment (never commit)
+IG_USER_ID   = os.getenv("IG_USER_ID")        # the IG user id of the calling account (your app user's IG account)
+TARGET_USERNAME = "target_business_username"  # the professional account you want to query
+
+# Business discovery fields: returns what the target account exposes (username, biography, website, follower_count, media_count, etc.)
+fields = (
+    "business_discovery.username(%s)"
+    "{id,username,name,biography,website,followers_count,media_count,profile_picture_url}"
+) % TARGET_USERNAME
+
+url = f"https://graph.facebook.com/v17.0/{IG_USER_ID}"
+params = {
+    "fields": fields,
+    "access_token": ACCESS_TOKEN
+}
+
+r = requests.get(url, params=params)
+r.raise_for_status()
+data = r.json()
+print(data)
